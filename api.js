@@ -461,7 +461,8 @@ WHERE TABLE_TYPE = 'BASE TABLE';
     ? result?.recordset?.filter(
         (item) =>
           item?.TABLE_NAME?.startsWith("DXP") ||
-          item?.TABLE_NAME?.startsWith("MD")
+          item?.TABLE_NAME?.startsWith("MD")||
+          item?.TABLE_NAME?.startsWith("MES")
       )
     : [];
 };

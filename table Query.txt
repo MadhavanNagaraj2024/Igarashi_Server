@@ -23,6 +23,7 @@ CREATE TABLE excel_template (
     decimalpoint INT,
     template_name VARCHAR(255),
     order_no INT,
+    roundof INT,
     created_at DATETIME DEFAULT GETDATE(),
     updated_at DATETIME NULL,
     status INT
