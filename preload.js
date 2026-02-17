@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld("versions", {
   checkexisttemplate: (data) => ipcRenderer.invoke("checkexisttemplate", data),
   editedTemplates: (data) => ipcRenderer.invoke("editedTemplates", data),
   deletetemplate: (data) => ipcRenderer.invoke("deletetemplate", data),
+  getdmcdata: (data) => ipcRenderer.invoke("getdmcdata", data),
+  saveTraceabilityExcel: (data) =>
+    ipcRenderer.invoke("save-traceability-excel", data),
+  openTraceabilityFolder: () => ipcRenderer.invoke("open-traceability-folder"),
 });
 
 console.log("preload loaded");

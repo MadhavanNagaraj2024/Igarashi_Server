@@ -7,7 +7,7 @@
   "pass": "pjpbdxhtqqdvijyh",
   "login_name": "sa",
   "login_password": "Intech",
-  "port": "4181",
+  "port": "5173",
   "xlsx_path": ["../", "../"],
   "deploy": false,
   "shift_1": ["19:25", "12:23"],

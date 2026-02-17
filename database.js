@@ -1,6 +1,5 @@
-const { app, BrowserWindow, ipcMain } = require("electron/main");
+const { app, BrowserWindow, ipcMain, shell } = require("electron/main");
 const path = require("path");
-
 const fs = require("fs");
 
 const { spawn } = require("child_process");
@@ -24,6 +23,7 @@ const {
   checkexisttemplate,
   deletetemplate,
   editedTemplates,
+  getdmcdata,
 } = require("./api");
 // const frnt=spawn("npx vite preview")
 const metaread = fs.readFileSync("./meta.json", { encoding: "utf8" });
@@ -36,7 +36,7 @@ const frnt = spawn(
     // detached: true, // Runs independently of the parent process
     // stdio: 'ignore'
     shell: true,
-  }
+  },
 );
 // const frnt=exec("npx vite preview --port 4181")
 frnt.stdout.on("data", (data) => {
@@ -210,6 +210,58 @@ app.whenReady().then(() => {
     return res;
   });
 
+  ipcMain.handle("getdmcdata", async (event, data) => {
+    const res = await getdmcdata(data);
+    return res;
+  });
+
+  ipcMain.handle(
+    "save-traceability-excel",
+    async (event, { buffer, fileName }) => {
+      try {
+        // 🔹 Application Base Folder
+        const basePath = app.getAppPath();
+
+        const traceFolder = path.join(basePath, "Traceability");
+        const today = new Date().toISOString().split("T")[0];
+        const todayFolder = path.join(traceFolder, today);
+
+        // Create folder recursively
+        fs.mkdirSync(todayFolder, { recursive: true });
+
+        const filePath = path.join(todayFolder, fileName);
+
+        fs.writeFileSync(filePath, buffer);
+
+        console.log("Saved at:", filePath);
+
+        return { success: true, path: filePath };
+      } catch (error) {
+        console.error("Save Error:", error);
+        return { success: false };
+      }
+    },
+  );
+
+  ipcMain.handle("open-traceability-folder", async () => {
+    try {
+      const basePath = process.cwd();
+
+      const today = new Date().toISOString().split("T")[0];
+      const folderPath = path.join(basePath, "Traceability", today);
+
+      if (!fs.existsSync(folderPath)) {
+        return { success: false };
+      }
+
+      await shell.openPath(folderPath);
+
+      return { success: true };
+    } catch (error) {
+      console.error(error);
+      return { success: false };
+    }
+  });
 
   createWindow();
 

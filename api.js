@@ -176,7 +176,7 @@ const createExcel = async (data) => {
         parseInt(data?.to_time?.split(":")?.[0])
           ? All_shift
           : c_shift
-      } `
+      } `,
     );
     if (result?.recordset) {
       const headers = Object.keys(result.recordset[0]);
@@ -312,7 +312,7 @@ const createExcel = async (data) => {
             .toTimeString()
             .slice(0, 9)
             .split(":")
-            .join("_")}.xlsx`
+            .join("_")}.xlsx`,
       );
 
       XLSX.writeFile(wb, filepath);
@@ -399,12 +399,12 @@ const createExcel_concurrent = async (data) => {
 
   console.log(
     "result",
-    formattedData?.map((d) => d.Terminal_Height_Positive_INFAC)
+    formattedData?.map((d) => d.Terminal_Height_Positive_INFAC),
   );
 
   try {
     const ress = await sql.query(
-      `SELECT * from excel_template where tablename = '${data?.machine}' AND template_name = '${data?.getSelTemplate}' AND status = 1 AND display = 1`
+      `SELECT * from excel_template where tablename = '${data?.machine}' AND template_name = '${data?.getSelTemplate}' AND status = 1 AND display = 1`,
     );
 
     let sqlData = ress?.recordset || [];
@@ -461,8 +461,8 @@ WHERE TABLE_TYPE = 'BASE TABLE';
     ? result?.recordset?.filter(
         (item) =>
           item?.TABLE_NAME?.startsWith("DXP") ||
-          item?.TABLE_NAME?.startsWith("MD")||
-          item?.TABLE_NAME?.startsWith("MES")
+          item?.TABLE_NAME?.startsWith("MD") ||
+          item?.TABLE_NAME?.startsWith("MES"),
       )
     : [];
 };
@@ -610,7 +610,7 @@ const updateuser = async (querystr) => {
 const checkexistuser = async (data) => {
   try {
     const res = await sql.query(
-      `SELECT * FROM users WHERE username = '${data?.trim()}' and status = 1`
+      `SELECT * FROM users WHERE username = '${data?.trim()}' and status = 1`,
     );
 
     if (res?.recordset?.length) {
@@ -625,7 +625,7 @@ const checkexistuser = async (data) => {
 
 const userlogin = async (data) => {
   const user = await sql.query(
-    `SELECT * FROM users where username = '${data?.username}' and password = '${data?.password}' and status = 1`
+    `SELECT * FROM users where username = '${data?.username}' and password = '${data?.password}' and status = 1`,
   );
 
   if (data?.username === user?.recordset[0]?.username) {
@@ -696,7 +696,7 @@ const gettablename = async () => {
   const tableNames = allTables.map((t) => `'${t?.TABLE_NAME}'`)?.join(",");
 
   const reNameTablesRes = await sql.query(
-    `SELECT * FROM export_tables WHERE machinename IN (${tableNames})`
+    `SELECT * FROM export_tables WHERE machinename IN (${tableNames})`,
   );
   const reNameTables = reNameTablesRes?.recordset;
 
@@ -716,7 +716,7 @@ const gettablename = async () => {
 const checkexisttable = async (data) => {
   try {
     const res = await sql.query(
-      `SELECT * FROM export_tables WHERE exportname = '${data?.trim()}'`
+      `SELECT * FROM export_tables WHERE exportname = '${data?.trim()}'`,
     );
 
     if (res?.recordset?.length) {
@@ -732,7 +732,7 @@ const checkexisttable = async (data) => {
 const getactivetable = async () => {
   try {
     const getActiveData = await sql.query(
-      `SELECT * FROM export_tables where status = 1`
+      `SELECT * FROM export_tables where status = 1`,
     );
 
     return getActiveData?.recordset?.length
@@ -751,7 +751,7 @@ const checkexisttemplate = async (data) => {
 
   try {
     const res = await sql.query(
-      `SELECT * FROM excel_template WHERE tablename = '${tableName?.trim()}' AND template_name = '${templateName?.trim()}' AND status = 1`
+      `SELECT * FROM excel_template WHERE tablename = '${tableName?.trim()}' AND template_name = '${templateName?.trim()}' AND status = 1`,
     );
 
     if (res?.recordset?.length) {
@@ -770,7 +770,7 @@ const editedTemplates = async (data) => {
       `SELECT DISTINCT template_name 
        FROM excel_template 
        WHERE tablename = '${data?.trim()}' AND status = 1
-       GROUP BY template_name`
+       GROUP BY template_name`,
     );
 
     return res.recordset;
@@ -796,6 +796,37 @@ const deletetemplate = async (data) => {
   }
 };
 
+const getdmcdata = async (data) => {
+  const { getDmc } = data;
+
+  try {
+    const activeTablesRes = await getactivetable();
+    console.log("activeTablesRes", activeTablesRes);
+
+    let resultDataz = [];
+
+    for (const table of activeTablesRes) {
+      const result = await sql.query(
+        `SELECT * FROM ${table?.machinename} WHERE LTRIM(RTRIM(DMC_Data)) = '${getDmc}'`,
+      );
+
+      resultDataz.push({
+        machinename : table?.machinename,
+        table: table?.TABLE_NAME,
+        data: result?.recordset || [],
+      });
+    }
+
+    console.log("DMCCode", getDmc);
+
+    return resultDataz;
+  } catch (error) {
+    console.log("Error in fetching DMC data", error);
+  }
+};
+
+
+
 //localhost:5173/settings
 
 http: module.exports = {
@@ -819,4 +850,5 @@ http: module.exports = {
   checkexisttemplate,
   editedTemplates,
   deletetemplate,
+  getdmcdata,
 };
